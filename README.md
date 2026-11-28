@@ -6,6 +6,14 @@ Two Elves. Two labyrinths. One shared roll. Guide both Elves to their Exit Porta
 
 ---
 
+## Download & Play
+Download the latest builds from **[GitHub Releases](https://github.com/RISTEK-GAMEJAM/DaftarnyaSambilMakanBebek/releases/latest)**:
+- **Windows (x86_64):** [twin-labyrinth-windows.zip](https://github.com/RISTEK-GAMEJAM/DaftarnyaSambilMakanBebek/releases/latest/download/twin-labyrinth-windows.zip)
+- **macOS (Universal — Intel & Apple Silicon):** [twin-labyrinth-macos.zip](https://github.com/RISTEK-GAMEJAM/DaftarnyaSambilMakanBebek/releases/latest/download/twin-labyrinth-macos.zip) *(see [macOS Installation Guide](#install-instructions--macos-note) below)*
+- **Linux (x86_64):** [twin-labyrinth-linux.zip](https://github.com/RISTEK-GAMEJAM/DaftarnyaSambilMakanBebek/releases/latest/download/twin-labyrinth-linux.zip)
+
+---
+
 ## Features
 - **Shared dice and shifting perspectives.** Roll two dice and decide how many steps to spend on Elf A before handing the rest to Elf B.
 - **Cross-maze puzzles.** Step on a Pressure Plate to open its matching numbered gate in the other labyrinth. Both Elves must unseal each other's path before they can escape.
