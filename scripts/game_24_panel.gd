@@ -6,6 +6,12 @@ signal options_requested
 const UI = preload("res://scripts/maze_ui.gd")
 const FONT_TITLE = UI.TITLE_FONT
 const FONT_BODY = UI.BODY_FONT
+const SUIT_GLYPHS := {
+	"♠": ["...#...", "..###..", ".#####.", "#######", "#######", ".#.#.#.", "..###.."],
+	"♥": [".##.##.", "#######", "#######", "#######", ".#####.", "..###..", "...#..."],
+	"♦": ["...#...", "..###..", ".#####.", "#######", ".#####.", "..###..", "...#..."],
+	"♣": ["..###..", "..###..", ".#####.", "#######", "#######", "...#...", "..###.."],
+}
 
 var duel_time_limit := 25.0
 var timer_paused := false
@@ -167,11 +173,19 @@ func open_duel(duel: Dictionary) -> void:
 	for c in cards:
 		var val: int = int(c["value"])
 		var card_lbl: String = String(c["label"])
-		var display_lbl := "%s\n(%d)" % [card_lbl, val] if card_lbl.begins_with("A") else card_lbl
+		var suit := ""
+		var rank := card_lbl
+		for s in SUIT_GLYPHS.keys():
+			if card_lbl.ends_with(s):
+				suit = s
+				rank = card_lbl.trim_suffix(s)
+				break
+		var display_lbl := "%s\n(%d)" % [rank, val] if rank == "A" else rank
 		_duel_initial_items.append({
 			"rat": TwinLabyrinth.rat_make(val, 1),
 			"display": display_lbl,
 			"expr": str(val),
+			"suit": suit,
 		})
 
 	_duel_items = _duel_initial_items.duplicate(true)
@@ -220,10 +234,36 @@ func _rebuild_card_buttons() -> void:
 		btn.configure(PixelButton.Variant.CARD_SELECTED if is_sel else PixelButton.Variant.CARD, 30, 3.0, true)
 		btn.disabled = not _duel_active
 		btn.pressed.connect(_on_card_24_pressed.bind(i))
+		var suit := String(item.get("suit", ""))
+		if suit != "":
+			_attach_suit_icon(btn, suit)
 		_duel_cards_row.add_child(btn)
 
 	_btn_undo_24.disabled = (not _duel_active) or _duel_history.is_empty()
 	_btn_clear_24.disabled = (not _duel_active) or _duel_history.is_empty()
+
+
+func _attach_suit_icon(btn: Control, suit: String) -> void:
+	var icon := Control.new()
+	icon.position = Vector2(85.0, 9.0)
+	icon.size = Vector2(16.0, 16.0)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var rows: Array = SUIT_GLYPHS[suit]
+	var color := Color("#FF5C6A") if (suit == "♥" or suit == "♦") else Color("#E6EEF5")
+	var shadow := Color(0.04, 0.06, 0.10, 0.85)
+	icon.draw.connect(func() -> void:
+		for y in range(rows.size()):
+			var row: String = rows[y]
+			for x in range(row.length()):
+				if row[x] == "#":
+					icon.draw_rect(Rect2(x * 2.0 + 1.0, y * 2.0 + 1.0, 2.0, 2.0), shadow)
+		for y in range(rows.size()):
+			var row: String = rows[y]
+			for x in range(row.length()):
+				if row[x] == "#":
+					icon.draw_rect(Rect2(x * 2.0, y * 2.0, 2.0, 2.0), color)
+	)
+	btn.add_child(icon)
 
 
 func _refresh_op_buttons() -> void:

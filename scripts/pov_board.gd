@@ -38,6 +38,7 @@ var _floor: TileMapLayer
 var _plates: Dictionary = {}
 var _gates: Dictionary = {}
 var _safe_landmarks: Dictionary = {}
+var _stun_label: Label
 
 
 func setup(lane: int, layouts: Array, sight: int) -> void:
@@ -104,7 +105,26 @@ func setup(lane: int, layouts: Array, sight: int) -> void:
 	_snatcher_cell = Board.find_tile(lane, "H", layouts)
 	snatcher.position = center(_snatcher_cell) + SNATCHER_OFFSET
 	add_child(snatcher)
+	_stun_label = UI.label(snatcher, "", 11, Color("#FFE14D"))
+	_stun_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_stun_label.add_theme_color_override("font_outline_color", Color(0.04, 0.05, 0.09, 1.0))
+	_stun_label.add_theme_constant_override("outline_size", 3)
+	_stun_label.z_index = 6
+	UI.place(_stun_label, Rect2(-52, -76, 104, 16))
+	_stun_label.hide()
 	discover(start, true)
+
+
+func set_stun(turns: int) -> void:
+	if not is_instance_valid(_stun_label):
+		return
+	var stunned := turns > 0
+	_stun_label.visible = stunned
+	if stunned:
+		_stun_label.text = "STUNNED (%d)" % turns
+	var visuals := snatcher.get_node_or_null("Visuals") as CanvasItem
+	if visuals:
+		visuals.modulate = Color(0.75, 0.80, 0.96, 0.90) if stunned else Color.WHITE
 
 
 func _floor_mask(cell: Vector2i) -> int:

@@ -190,16 +190,17 @@ func _build_centered_menu_ui() -> void:
 	rule.color = Color(0.95, 0.80, 0.36, 0.92)
 	_title_box.add_child(rule)
 
-	# Centered Uniform Custom Button Stack (all 5 buttons matched to MULAI MAIN size!)
+	# Centered Uniform Custom Button Stack (hide Quit on Web to avoid freezing the browser canvas)
 	var specs := [
 		{"variant": PixelButton.Variant.CYAN, "w": 272.0, "h": 58.0, "fs": 27, "cb": _start},
 		{"variant": PixelButton.Variant.BRIGHT_GOLD, "w": 272.0, "h": 58.0, "fs": 27, "cb": _open_tutorial},
 		{"variant": PixelButton.Variant.BRIGHT_GOLD, "w": 272.0, "h": 58.0, "fs": 27, "cb": _open_options},
 		{"variant": PixelButton.Variant.GOLD, "w": 272.0, "h": 58.0, "fs": 27, "cb": _open_credits},
-		{"variant": PixelButton.Variant.CRIMSON, "w": 272.0, "h": 58.0, "fs": 27, "cb": get_tree().quit},
 	]
+	if not OS.has_feature("web"):
+		specs.append({"variant": PixelButton.Variant.CRIMSON, "w": 272.0, "h": 58.0, "fs": 27, "cb": get_tree().quit})
 
-	var cur_y := 330.0
+	var cur_y := 356.0 if OS.has_feature("web") else 330.0
 	for i in range(specs.size()):
 		var sp: Dictionary = specs[i]
 		var w: float = float(sp["w"])
