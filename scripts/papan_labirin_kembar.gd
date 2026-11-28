@@ -28,6 +28,7 @@ var _cover: ColorRect
 var _options: Options
 var _duel: Game24
 var _intro: Tutorial
+var _tutorial_tips_seen: Dictionary = {}
 var _jumpscare: Jumpscare
 var _stage_label: Label
 var _pov_label: Label
@@ -349,6 +350,7 @@ func _settle_phase() -> void:
 			await _boards[lane].catch_elf()
 			if fresh_capture and is_instance_valid(_jumpscare):
 				await _jumpscare.trigger()
+			await _show_tutorial_tip("duel", _letter(lane), "tut_tip_duel")
 			_duel.open_duel(duel)
 		TwinLabyrinth.Phase.WON, TwinLabyrinth.Phase.LOST:
 			var won: bool = state["phase"] == TwinLabyrinth.Phase.WON
@@ -366,8 +368,58 @@ func _settle_phase() -> void:
 				die.value = 0
 		TwinLabyrinth.Phase.MOVE:
 			await _show_lane(state["active_lane"])
+			_refresh()
+			await _check_tutorial_tips(state["active_lane"])
 	_busy = false
 	_refresh()
+
+
+func _show_tutorial_tip(tip_id: String, speaker: String, lang_key: String) -> void:
+	if _stage != 0 or not is_instance_valid(_intro) or _tutorial_tips_seen.has(tip_id):
+		return
+	_tutorial_tips_seen[tip_id] = true
+	_intro.show_tip(speaker, lang_key)
+	await _intro.closed
+
+
+func _check_tutorial_tips(lane: int) -> void:
+	if _stage != 0 or not is_instance_valid(_intro):
+		return
+	if not _tutorial_tips_seen.has("roll"):
+		await _show_tutorial_tip("roll", "B", "tut_tip_roll")
+		return
+	if lane == 1 and not _tutorial_tips_seen.has("turn_b"):
+		await _show_tutorial_tip("turn_b", "B", "tut_tip_turn_b")
+		return
+	var state := _game.get_state()
+	var sp := _letter(lane)
+	var board := _boards[lane]
+	if board.snatcher.visible and not _tutorial_tips_seen.has("snatcher"):
+		await _show_tutorial_tip("snatcher", sp, "tut_tip_snatcher")
+		return
+	var pos: Vector2i = state["runners"][lane]
+	var layouts := _game.get_layouts()
+	var locked: Dictionary = state["locked_gates"][lane]
+	var safes: Dictionary = state["safe_spots"][lane]
+	for dy in range(-2, 3):
+		for dx in range(-2, 3):
+			var dist := absi(dx) + absi(dy)
+			if dist > 2:
+				continue
+			var c := pos + Vector2i(dx, dy)
+			var m: String = Catalog.Board.tile(lane, c, layouts)
+			if m in Catalog.Board.PLATE_MARKERS and not _tutorial_tips_seen.has("plate"):
+				await _show_tutorial_tip("plate", sp, "tut_tip_plate")
+				return
+			if locked.has(c) and not _tutorial_tips_seen.has("gate"):
+				await _show_tutorial_tip("gate", sp, "tut_tip_gate")
+				return
+			if m == TwinLabyrinth.EXIT and not _tutorial_tips_seen.has("exit"):
+				await _show_tutorial_tip("exit", sp, "tut_tip_exit")
+				return
+			if safes.has(c) and dist <= 1 and not _tutorial_tips_seen.has("safe"):
+				await _show_tutorial_tip("safe", sp, "tut_tip_safe")
+				return
 
 
 func _resolve_duel(won: bool, fast_bonus: bool, expression: String) -> void:
@@ -390,6 +442,8 @@ func _resolve_duel(won: bool, fast_bonus: bool, expression: String) -> void:
 		for cell: Vector2i in result["snatcher_path"]:
 			_focus_runner(lane, cell, PovBoard.SNATCHER_STEP_SECONDS)
 			await board.move_snatcher(cell, true)
+		if not result["game_over"]:
+			await _show_tutorial_tip("duel_loss", _letter(lane), "tut_tip_duel_loss")
 	await _settle_phase()
 
 
