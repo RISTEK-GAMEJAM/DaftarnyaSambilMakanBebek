@@ -183,6 +183,8 @@ func _refresh(_code: String = "") -> void:
 	if not _busy and not preview:
 		steps = _game.available_steps()
 	_boards[_shown_lane].show_steps(steps)
+	for i in range(_boards.size()):
+		_boards[i].set_stun(int(state["stun"][i]))
 	if is_instance_valid(_result):
 		_localize_result(state)
 
@@ -210,13 +212,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 				_roll()
 				return
-			KEY_UP:
+			KEY_UP, KEY_W:
 				dir = Vector2i.UP
-			KEY_DOWN:
+			KEY_DOWN, KEY_S:
 				dir = Vector2i.DOWN
-			KEY_LEFT:
+			KEY_LEFT, KEY_A:
 				dir = Vector2i.LEFT
-			KEY_RIGHT:
+			KEY_RIGHT, KEY_D:
 				dir = Vector2i.RIGHT
 		if dir != Vector2i.ZERO:
 			var state := _game.get_state()
@@ -319,7 +321,8 @@ func _advance_turn() -> void:
 	if not _game.end_turn():
 		return
 	if lane == 0:
-		await _show_lane(1)
+		if not _game.get_state()["escaped"][1]:
+			await _show_lane(1)
 		return
 	_pending_snatcher_paths = _game.get_state()["last_snatcher_paths"]
 	await _play_chase(_shown_lane)
